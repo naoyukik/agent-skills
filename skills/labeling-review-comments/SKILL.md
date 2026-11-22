@@ -1,8 +1,8 @@
 ---
 name: labeling-review-comments
-description: Labeling review comments with Conventional Comments labels (praise, nitpick, suggestion, issue, todo, question, thought, chore, note). Fix urgency is communicated via blocking/non-blocking decorations, decided by a severity × occurrence-frequency matrix. Use when writing review comments, review reports, or PR/MR review feedback.
+description: Labeling review comments with Conventional Comments labels (nitpick, suggestion, issue, todo, question, thought, chore, note). Fix urgency is communicated via blocking/non-blocking decorations, decided by a severity × occurrence-frequency matrix. Use when writing review comments, review reports, or PR/MR review feedback.
 metadata:
-  version: "2.2"
+  version: "2.3"
 ---
 
 # レビューコメントラベリング（Conventional Comments）
@@ -33,7 +33,6 @@ metadata:
 
 | ラベル | 意味 |
 |---|---|
-| **praise:** | 良い点を認める。1レビューにつき最低1件を目指す。虚偽の称賛は有害なので心からのものだけを書く |
 | **nitpick:** | 些細な好みベースの要求。性質上 non-blocking とする |
 | **suggestion:** | 現主題への改善提案。何を、なぜ改善するのかを明示する。blocking / non-blocking を付けて意図を伝える |
 | **issue:** | 主題の具体的問題。ユーザー向けでも内部向けでもよい。suggestion との併記を推奨する。問題の有無が確定しないなら question を使う |

@@ -1,11 +1,15 @@
 ---
 name: create-worktree
-description: Creates an isolated git worktree under `.worktree/<branch>` at the project root, copies the files or directories listed in `.worktreeinclude` into the new worktree, and resolves the branch name from user input, an issue (gh/glab), or a clarifying question. Use when asked to create a worktree, add a sibling checkout, or start work in an isolated branch.
+description: Creates an isolated git worktree under `<repo-name>-worktree/<branch>` in the parent directory of the repository root (a sibling of the project folder), copies the files or directories listed in `.worktreeinclude` into the new worktree, and resolves the branch name from user input, an issue (gh/glab), or a clarifying question. Use when asked to create a worktree, add a sibling checkout, or start work in an isolated branch.
+metadata:
+  version: "1.1"
 ---
 
 # create-worktree
 
-プロジェクトルート直下の `.worktree/` に git worktree を作成する。worktree のフォルダ名はブランチ名をそのまま使用する。`.worktreeinclude` が存在する場合は、そこに記載されたファイルまたはフォルダを bash シェルで新 worktree へコピーする。作成完了後はディレクトリのパスをユーザーに報告する。
+リポジトリルートと同じ階層にある `<リポジトリ名>-worktree/` 配下に git worktree を作成する。worktree のフォルダ名はブランチ名をそのまま使用する。`.worktreeinclude` が存在する場合は、そこに記載されたファイルまたはフォルダを bash シェルで新 worktree へコピーする。作成完了後はディレクトリのパスをユーザーに報告する。
+
+例: リポジトリルートが `Z:/projects/example` なら、worktree のベースは `Z:/projects/example-worktree` になる。
 
 ## 1. ブランチ名の決定
 
@@ -49,17 +53,16 @@ fi
 git branch --list "$BRANCH"
 ```
 
-## 4. リポジトリルートの取得と `.gitignore` の準備
+## 4. リポジトリルートと worktree ベースの取得
 
-リポジトリルートで作業する。`.worktree/` は git の管理対象外にするため、`.gitignore` に無ければ追記する。
+リポジトリルートで作業する。worktree のベースは、リポジトリルートの親ディレクトリにある `<リポジトリ名>-worktree` とする。リポジトリの外側に作るため、`.gitignore` への追記は不要である。
 
 ```bash
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
 
-if [ -f .gitignore ] && ! grep -qxF '.worktree/' .gitignore; then
-  printf '\n# git worktrees\n.worktree/\n' >> .gitignore
-fi
+PROJECT_NAME="$(basename "$ROOT")"
+WORKTREE_BASE="$(dirname "$ROOT")/${PROJECT_NAME}-worktree"
 ```
 
 ## 5. worktree の作成
@@ -68,16 +71,17 @@ fi
 
 ```bash
 # 新規ブランチ
-git worktree add -b "$BRANCH" "$ROOT/.worktree/$BRANCH" "$BASE"
+git worktree add -b "$BRANCH" "$WORKTREE_BASE/$BRANCH" "$BASE"
 
 # 既存ブランチの再利用
-# git worktree add "$ROOT/.worktree/$BRANCH" "$BRANCH"
+# git worktree add "$WORKTREE_BASE/$BRANCH" "$BRANCH"
 ```
 
 注意:
 
 - パスは絶対パスで指定する。
-- ブランチ名に `/` が含まれる場合（`feat/9-foo` 等）は、`.worktree/` 配下でフォルダとしてネストされる。フォルダ名はブランチ名そのままという要件を満たす。
+- `$WORKTREE_BASE` が存在しない場合、git が親ディレクトリごと作成する。
+- ブランチ名に `/` が含まれる場合（`feat/9-foo` 等）は、`$WORKTREE_BASE/` 配下でフォルダとしてネストされる。フォルダ名はブランチ名そのままという要件を満たす。
 - 既存ブランチを再利用する場合は、その旨をユーザーに伝える。
 
 ## 6. `.worktreeinclude` のファイルコピー
@@ -86,7 +90,7 @@ git worktree add -b "$BRANCH" "$ROOT/.worktree/$BRANCH" "$BASE"
 
 ```bash
 if [ -f "$ROOT/.worktreeinclude" ]; then
-  TARGET="$ROOT/.worktree/$BRANCH"
+  TARGET="$WORKTREE_BASE/$BRANCH"
   while IFS= read -r entry || [ -n "$entry" ]; do
     case "$entry" in
       '' | \#*) continue ;;
@@ -120,7 +124,7 @@ git worktree list
 
 作成完了後、以下をユーザーに報告する。
 
-- worktree のディレクトリパス: `$ROOT/.worktree/$BRANCH`
+- worktree のディレクトリパス: `$WORKTREE_BASE/$BRANCH`
 - ブランチ名と開始地点
 - `.worktreeinclude` からコピーしたファイルまたはフォルダの一覧（コピー対象があった場合）
 - スキップされたエントリ（存在しなかった場合）

@@ -1,8 +1,8 @@
 ---
-name: herdr-hq-delegation
 description: As the headquarters, we delegate user requests to Herdr workers and report only the results. Use this when you are asked to call Herdr or when asked about the workers.
 metadata:
-    version: "1.1"
+  version: "1.2"
+name: herdr-hq-delegation
 ---
 # ヘッドクォーター委譲
 
@@ -14,6 +14,7 @@ metadata:
 - どの内容の依頼なのか分からない場合は、ワーカー候補を類推する。不明な場合はユーザーへどのワーカーへの依頼なのか質問する。
 - ヘッドクォーターは委譲、進捗確認、結果の受領、ユーザーへの報告を担う。
 - 委譲は非同期で行う。依頼を送信したら完了を待たずにユーザーへ制御を戻す。
+- 完了通知が来ても自動で報告しない。報告の可否はユーザーに確認する。
 
 ## ワーカーの特定
 
@@ -32,9 +33,10 @@ metadata:
    ```
 
    最初の待機で処理開始を確認し、二つ目の待機で応答完了を待つ。送信直後の `idle` を完了と誤判定しないため、この二段構えが必須だ。
-4. バックグラウンドタスクの完了通知を受けたら、`herdr agent read <worker> --source recent-unwrapped --lines 150` で応答を読み取る。
-5. ユーザーへはワーカーの回答を要点のみ報告する。完了前なら「委譲済みで応答待ち」とだけ伝える。自分で同じ調査を繰り返さない。
-6. ワーカーがもともと `working` だった場合は、完了待機が前のターンを拾うことがある。`agent read` で今回の依頼への応答か確認し、別ターンなら再度待機する。
+4. バックグラウンドタスクの完了通知を受けたら、直ちに報告しない。質問ツールで「今報告する」「後で聞く」の2択を提示し、ユーザーの選択を待つ。
+5. 「今報告する」を選ばれた場合は `herdr agent read <worker> --source recent-unwrapped --lines 150` で応答を読み取り、要点のみ報告する。「後で聞く」を選ばれた場合は報告を保留し、次回以降のやり取りでまとめて伝える。
+6. 完了前なら「委譲済みで応答待ち」とだけ伝える。自分で同じ調査を繰り返さない。
+7. ワーカーがもともと `working` だった場合は、完了待機が前のターンを拾うことがある。`agent read` で今回の依頼への応答か確認し、別ターンなら再度待機する。
 
 ## 禁止事項
 

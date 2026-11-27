@@ -1,7 +1,11 @@
 ---
-description: As the headquarters, we delegate user requests to Herdr workers and report only the results. Use this when you are asked to call Herdr or when asked about the workers.
+description: As the headquarters, delegate user requests to Herdr workers and report only the results. Use this whenever Herdr workers or workspaces are involved - listing or checking worker status, prompting a worker, awaiting and reading responses, asking the user whether to report now or later, switching a worker's OpenCode agent or model (see Reference/opencode-agent-setup.md), creating or opening workspaces and worktrees, and terminating workers or worktrees. MUST load this skill before running any herdr agent, herdr workspace, herdr pane, herdr worktree, or herdr tab command. For worktree cleanup, send /exit to OpenCode before closing panes so MCP child processes do not become orphans. Also use when asked to call Herdr or when asked about the workers.
 metadata:
-  version: "1.2"
+    github-path: skills/herdr-hq-delegation
+    github-ref: refs/heads/main
+    github-repo: https://github.com/naoyukik/agent-skills
+    github-tree-sha: e511ca085aaf4bc9a2810b0164997214b6413e3f
+    version: "1.2"
 name: herdr-hq-delegation
 ---
 # ヘッドクォーター委譲
@@ -37,6 +41,28 @@ name: herdr-hq-delegation
 5. 「今報告する」を選ばれた場合は `herdr agent read <worker> --source recent-unwrapped --lines 150` で応答を読み取り、要点のみ報告する。「後で聞く」を選ばれた場合は報告を保留し、次回以降のやり取りでまとめて伝える。
 6. 完了前なら「委譲済みで応答待ち」とだけ伝える。自分で同じ調査を繰り返さない。
 7. ワーカーがもともと `working` だった場合は、完了待機が前のターンを拾うことがある。`agent read` で今回の依頼への応答か確認し、別ターンなら再度待機する。
+
+## ワーカーと worktree の整理
+
+worktree を削除する際は、pane を閉じる前に OpenCode をグレースフルに終了させる。pane を直接閉じると OpenCode が起動した MCP サーバー（chrome-devtools-mcp、mempalace-mcp など）が orphan として残り、削除対象ディレクトリをカレントディレクトリに保持して `Device or resource busy` を起こす。
+
+1. 対象 pane へ `/exit` を送る。bash（MSYS）では `/exit` が Windows パスへ変換されるため、`MSYS_NO_PATHCONV=1` を付けてリテラル送信する。
+
+   ```bash
+   MSYS_NO_PATHCONV=1 herdr pane send-text <pane_id> '/exit'
+   ```
+
+2. OpenCode が終了したことを `herdr agent list` などで確認する。
+3. `herdr pane close <pane_id>` を実行する。最後の pane を閉じるとワークスペースは自動削除される。残っていれば `herdr workspace close <workspace_id>` を実行する。
+4. orphan プロセスを確認する。残っていれば、カレントディレクトリが対象 worktree になっているプロセスを特定して終了する。
+5. `git worktree remove`、`git branch -d <branch>`、`git worktree prune` を実行する。
+6. `git worktree list`、`git branch --list`、`herdr workspace list`、`herdr agent list`、ディレクトリの有無で最終状態を確認する。
+
+補足は次だ。
+
+- `opencode api` にはプロセス終了専用の操作がない。セッション操作は共有サーバーに対するもので、TUI クライアントを終了できない。`/exit` を使う。
+- `ctrl+c` は OpenCode プロセス自体を終了するが、子プロセスの始末という点では `/exit` の方が安全だ。
+- 削除前に PR のマージ状態と作業ツリーがクリーンであることを確認する。
 
 ## 禁止事項
 

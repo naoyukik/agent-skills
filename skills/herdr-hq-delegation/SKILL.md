@@ -5,7 +5,7 @@ metadata:
     github-ref: refs/heads/main
     github-repo: https://github.com/naoyukik/agent-skills
     github-tree-sha: e511ca085aaf4bc9a2810b0164997214b6413e3f
-    version: "1.2"
+    version: "1.3"
 name: herdr-hq-delegation
 ---
 # ヘッドクォーター委譲
@@ -25,6 +25,12 @@ name: herdr-hq-delegation
 - セッション内で最後に `herdr agent prompt` または `herdr agent start` を実行したワーカーを「直前のワーカー」とする。
 - 不明な場合は `herdr agent list` で稼働中のワーカーを確認する。
 - 候補が複数で判断できない場合は、ユーザーにどのワーカーを使うか確認する。勝手に選択しない。
+
+## ワーカーの配置
+
+- 関連するワーカー（同じトラック、Issue、worktree に関わるワーカー）を新たに起動する場合は、既存ワーカーと同一のワークスペースへ展開する。新しいワークスペースは作成しない。
+- 同一ワークスペース内では、役割ごとに別タブへ配置する。タブは `herdr tab create --workspace <workspace_id>` で作成し、pane は `herdr pane move <pane_id> --tab <tab_id>` で移動する。`--new-tab` を付ければタブ作成と移動を一度で行える。
+- 同じタブ内に並べるのは、互いの出力を同時に見る必要がある場合だけに限定する。
 
 ## 委譲手順（非同期）
 

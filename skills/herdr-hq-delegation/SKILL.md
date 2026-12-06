@@ -5,7 +5,7 @@ metadata:
     github-ref: refs/heads/main
     github-repo: https://github.com/naoyukik/agent-skills
     github-tree-sha: e511ca085aaf4bc9a2810b0164997214b6413e3f
-    version: "1.3"
+    version: "1.4"
 name: herdr-hq-delegation
 ---
 # ヘッドクォーター委譲
@@ -25,6 +25,12 @@ name: herdr-hq-delegation
 - セッション内で最後に `herdr agent prompt` または `herdr agent start` を実行したワーカーを「直前のワーカー」とする。
 - 不明な場合は `herdr agent list` で稼働中のワーカーを確認する。
 - 候補が複数で判断できない場合は、ユーザーにどのワーカーを使うか確認する。勝手に選択しない。
+
+### 汎用タスクの委譲先
+
+- 汎用的な依頼（Issue 登録、ドキュメント整備、設定調査など、特定のトラックや worktree に紐付かない作業）は `general` ワーカーへ委譲する。直前のワーカーが別の役割でも、汎用タスクでは general を優先する。
+- `general` ワーカーが存在しない場合は、新規起動・既存ワーカーへの委譲・保留のいずれかを、選択肢付きでユーザーへ確認する。勝手に選択しない。
+- `general` ワーカーは、worktree 上で作業中でも親リポジトリ（worktree の元になったプロジェクト）のルートを cwd として起動する。既存ワーカーと同一ワークスペースに配置するルールは維持する。
 
 ## ワーカーの配置
 

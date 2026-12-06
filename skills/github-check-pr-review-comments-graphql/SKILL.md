@@ -3,6 +3,8 @@ name: github-check-pr-review-comments-graphql
 description: Analyzing GitHub Pull Request review comments and managing follow-up tasks. This skill utilizes GraphQL to efficiently fetch review comments and categorizes them into critical fixes, future improvements, or out-of-scope items. Use when a PR has received feedback and the suggestions must be triaged systematically and tracked in Conductor.
 metadata:
   version: "1.1"
+  required-skills:
+    - https://github.com/naoyukik/agent-skills/tree/main/skills/labeling-review-comments
 ---
 
 # steps

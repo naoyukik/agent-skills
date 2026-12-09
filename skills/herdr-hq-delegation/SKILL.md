@@ -45,10 +45,10 @@ name: herdr-hq-delegation
 3. 委譲したワーカーごとに、バックグラウンド監視を開始する。シェルツールの `background: true`（run_in_background）を使い、次を実行する。
 
    ```bash
-   herdr agent wait <worker> --until working --timeout 60000 && herdr agent wait <worker> --timeout 600000
+   herdr agent wait <worker> --until working --timeout 60000 && herdr agent wait <worker> --until idle --until done --until blocked --timeout 600000
    ```
 
-   最初の待機で処理開始を確認し、二つ目の待機で応答完了を待つ。送信直後の `idle` を完了と誤判定しないため、この二段構えが必須だ。
+   最初の待機で処理開始を確認し、二つ目の待機で応答完了を待つ。送信直後の `idle` を完了と誤判定しないため、この二段構えが必須だ。二つ目の待機では `--until idle` だけを指定しない。エージェントが `done` 状态になった場合にマッチせずタイムアウトするためだ。`--until done` と `--until blocked` も必ず指定する。
 4. バックグラウンドタスクの完了通知を受けたら、直ちに報告しない。質問ツールで「今報告する」「後で聞く」の2択を提示し、ユーザーの選択を待つ。
 5. 「今報告する」を選ばれた場合は `herdr agent read <worker> --source recent-unwrapped --lines 150` で応答を読み取り、要点のみ報告する。「後で聞く」を選ばれた場合は報告を保留し、次回以降のやり取りでまとめて伝える。
 6. 完了前なら「委譲済みで応答待ち」とだけ伝える。自分で同じ調査を繰り返さない。

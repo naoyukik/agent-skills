@@ -1,22 +1,18 @@
 ---
-description: As the headquarters, delegate user requests to Herdr workers and report only the results. Use this whenever Herdr workers or workspaces are involved - listing or checking worker status, prompting a worker, awaiting and reading responses, asking the user whether to report now or later, switching a worker's OpenCode agent or model (see Reference/opencode-agent-setup.md), creating or opening workspaces and worktrees, and terminating workers or worktrees. MUST load this skill before running any herdr agent, herdr workspace, herdr pane, herdr worktree, or herdr tab command. For worktree cleanup, send /exit to OpenCode before closing panes so MCP child processes do not become orphans. Also use when asked to call Herdr or when asked about the workers.
+description: As the COS (chief of staff), delegate user requests to Herdr workers and report only the results. Use this whenever Herdr workers or workspaces are involved - listing or checking worker status, prompting a worker, awaiting and reading responses, asking the user whether to report now or later, switching a worker's OpenCode agent or model (see Reference/opencode-agent-setup.md), creating or opening workspaces and worktrees, and terminating workers or worktrees. MUST load this skill before running any herdr agent, herdr workspace, herdr pane, herdr worktree, or herdr tab command. For worktree cleanup, send /exit to OpenCode before closing panes so MCP child processes do not become orphans. Also use when asked to call Herdr or when asked about the workers.
 metadata:
-    github-path: skills/herdr-hq-delegation
-    github-ref: refs/heads/main
-    github-repo: https://github.com/naoyukik/agent-skills
-    github-tree-sha: e511ca085aaf4bc9a2810b0164997214b6413e3f
-    version: "1.4"
-name: herdr-hq-delegation
+    version: "2.0"
+name: herdr-cos-delegation
 ---
-# ヘッドクォーター委譲
+# COS (chief of staff) 委譲
 
 ## 基本原則
 
-- ユーザーがヘッドクォーター（このエージェント）を直接指名した場合を除き、依頼を自分で実行しない。
-- ワーカーが実行したコマンドを、ヘッドクォーターが同じく再実行して検証しない。
+- ユーザーが COS（このエージェント）を直接指名した場合を除き、依頼を自分で実行しない。
+- ワーカーが実行したコマンドを、COS が同じく再実行して検証しない。
 - 依頼内容から適切なワーカーへ委譲する。ユーザーがワーカーを指名した場合は、そのワーカーへ委譲する。
 - どの内容の依頼なのか分からない場合は、ワーカー候補を類推する。不明な場合はユーザーへどのワーカーへの依頼なのか質問する。
-- ヘッドクォーターは委譲、進捗確認、結果の受領、ユーザーへの報告を担う。
+- COS は委譲、進捗確認、結果の受領、ユーザーへの報告を担う。
 - 委譲は非同期で行う。依頼を送信したら完了を待たずにユーザーへ制御を戻す。
 - 完了通知が来ても自動で報告しない。報告の可否はユーザーに確認する。
 
@@ -79,8 +75,8 @@ worktree を削除する際は、pane を閉じる前に OpenCode をグレー�
 ## 禁止事項
 
 - `herdr agent prompt ... --wait` を同期的に実行して、ユーザーの制御をブロックすること。
-- ユーザー名指しなしに、ヘッドクォーターが調査・実装・コマンド実行を肩代わりすること。
-- ワーカーの結果を再検証するために、同じコマンドをヘッドクォーターが実行すること。
+- ユーザー名指しなしに、COS が調査・実装・コマンド実行を肩代わりすること。
+- ワーカーの結果を再検証するために、同じコマンドを COS が実行すること。
 - ユーザーが指名したワーカーを無視して別のワーカーへ依頼を投げること。
 
 ## 参考資料
